@@ -73,7 +73,7 @@ Locations, people, pollution reports, event details and impact metrics are illus
 
 ## Team Contributions
 
-**Member 1**
+Rajath Pai T
 - Application setup
 - Shared layout and navigation bar
 - React Context provider
@@ -81,7 +81,7 @@ Locations, people, pollution reports, event details and impact metrics are illus
 - Reports state management
 - GitHub integration
 
-**Member 2**
+Aniruddh V Nayak
 - Landing page
 - Pollution report form and details UI
 - Cleanup event cards
