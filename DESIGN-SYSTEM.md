@@ -13,6 +13,8 @@ CoastWatch uses a clean, modern environmental design inspired by oceans and coas
 | Amber | #F4B942 | Highlights |
 | White | #FFFFFF | Cards and surfaces |
 | Dark Grey | #253746 | Main text |
+- Error: #DC2626 (Red)
+- Success: #16A34A (Green)
 
 ## 3. Typography
 - Headings: Poppins

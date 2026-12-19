@@ -79,16 +79,18 @@ The MVP will contain:
 - A dashboard displaying pollution and cleanup statistics.
 - A pollution reporting form.
 - A reports page displaying submitted pollution incidents.
-- Report filtering based on category and status.
-- A pollution hotspot map using sample location data.
+- Report filtering based on status.
 - A cleanup events page.
 - A volunteer registration or participation feature.
 - An impact dashboard.
 - Reusable React components.
 - React Context API for managing application-level state.
 - Realistic dummy data to demonstrate application functionality.
+- Local browser storage for demo data persistence.
 
 The MVP will be developed using Next.js, React, JavaScript, and CSS.
+
+**Note:** The pollution hotspot map and user profile functionality are planned for future versions and are not included in the current MVP.
 
 ## 8. What will NOT be included in the MVP?
 
@@ -105,6 +107,16 @@ To keep the initial development manageable, the following features will not be i
 - Advanced machine learning-based pollution prediction.
 
 These features may be considered for future versions of CoastWatch after the initial MVP has been developed and tested.
+
+## Future Enhancements
+
+The following features are planned for future versions and are not part of the current MVP:
+
+- Interactive pollution hotspot map.
+- User profiles and account management.
+- Real-time location tracking.
+- Integration with environmental authorities.
+- Filtering pollution reports by category.
 
 ---
 
