@@ -131,3 +131,12 @@ CoastWatch is an independent student project and is not affiliated with DWaste..
 
 
 **CoastWatch — Together for Cleaner Coasts.**
+## Testing & Verification
+
+Core user flows verified during testing (Issue 13):
+- [x] Landing page layout and navigation
+- [x] Pollution report submission form validation
+- [x] Reports explorer search and category filtering
+- [x] Cleanup events listing and volunteer registration
+- [x] Dark mode toggle consistency
+- [x] Mobile and tablet responsive layouts
