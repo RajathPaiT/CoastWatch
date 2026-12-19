@@ -11,7 +11,7 @@ return <main className="page-shell">
     <div>
       <span className="eyebrow">COMMUNITY OVERVIEW</span>
       <h1>Coastal dashboard</h1>
-      <p>Here's what's happening across your coastal community.</p>
+      <p>Here&apos;s what&apos;s happening across your coastal community.</p>
     </div>
   <Link className="button button-primary" href="/reports/new">
     <Plus size={17}/> New report</Link>

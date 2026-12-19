@@ -30,6 +30,9 @@ export default function Navbar() {
   // Load the saved theme
   useEffect(() => {
     const savedTheme = localStorage.getItem("coastwatch-theme");
+
+    // Intentional restoration of the saved theme.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDarkMode(savedTheme === "dark");
   }, []);
 

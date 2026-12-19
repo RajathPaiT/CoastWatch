@@ -23,7 +23,7 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/RajathPai/CoastWatch.git
+   git clone https://github.com/RajathPaiT/CoastWatch.git
    ```
 2. Navigate into the project:
    ```bash
@@ -117,15 +117,11 @@ We use descriptive commit messages to track development:
 
 ## Product Inspiration
 
-**Inspired by:** DWaste – AI Insights for Waste Reduction
+**Inspired by:** [DWaste – AI Insights for Waste Reduction](https://www.producthunt.com/products/deep-waste)
 
-**Source:** https://www.producthunt.com/products/deep-waste
+DWaste uses AI technology to help identify waste and provide disposal guidance. It also encourages responsible waste management through rewards.
 
-DWaste is a waste management platform that focuses on improving waste reduction through technology, analytics, and community engagement.
-
-CoastWatch takes inspiration from the idea of using technology to make environmental problems more visible and encourage community participation.
-
-While DWaste focuses on general waste management, CoastWatch focuses specifically on coastal pollution. It allows users to submit pollution reports, explore reported issues, view community activity, and participate in cleanup events.
+CoastWatch takes inspiration from the idea of using technology to encourage better environmental practices. We adapt this concept to coastal pollution by allowing communities to report pollution, explore environmental issues, and participate in cleanup activities.
 
 CoastWatch is an independent student project and is not affiliated with DWaste.
 
