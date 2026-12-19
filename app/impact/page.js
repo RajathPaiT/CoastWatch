@@ -34,4 +34,4 @@ return <main className="page-shell">
 <div className="bar-track">
   <div className="bar-fill" style={{width:`${reports.length?count/reports.length*100:0}%`}}/>
 </div>
-</div>})}<div className="demo-note">These figures are calculated from the prototype's local sample data. No actual kilograms of waste removed or environmental recovery are claimed.</div></section></main>}
+</div>})}<div className="demo-note">These figures are calculated from the prototype&apos;s local sample data. No actual kilograms of waste removed or environmental recovery are claimed.</div></section></main>}

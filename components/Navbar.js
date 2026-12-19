@@ -26,22 +26,26 @@ export default function Navbar() {
   const path = usePathname();
 
   const [darkMode, setDarkMode] = useState(false);
+  const [themeReady, setThemeReady] = useState(false);
 
   // Load the saved theme
   useEffect(() => {
     const savedTheme = localStorage.getItem("coastwatch-theme");
     setDarkMode(savedTheme === "dark");
+    setThemeReady(true);
   }, []);
 
   // Apply the theme whenever it changes
   useEffect(() => {
+    if (!themeReady) return;
+
     document.body.classList.toggle("dark-mode", darkMode);
 
     localStorage.setItem(
       "coastwatch-theme",
       darkMode ? "dark" : "light"
     );
-  }, [darkMode]);
+  }, [darkMode, themeReady]);
 
   function toggleTheme() {
     setDarkMode((current) => !current);
