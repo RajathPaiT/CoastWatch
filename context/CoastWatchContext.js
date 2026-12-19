@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -27,15 +26,39 @@ export function CoastWatchProvider({ children }) {
       if (saved) {
         const parsed = JSON.parse(saved);
 
-        if (parsed.reports) {
-          // Intentional state restoration from localStorage.
-          // eslint-disable-next-line react-hooks/set-state-in-effect
-          setReports(parsed.reports);
+        if (Array.isArray(parsed.reports)) {
+          const validReports = parsed.reports.filter(
+            (report) =>
+              report &&
+              [
+                "id",
+                "title",
+                "location",
+                "category",
+                "severity",
+                "status",
+                "date",
+                "reporter",
+                "description",
+                "image",
+              ].every((field) => typeof report[field] === "string")
+          );
+
+          if (validReports.length === parsed.reports.length) {
+            // Intentional restoration from localStorage.
+            
+            setReports(validReports);
+          }
         }
 
-        if (parsed.joinedEvents) {
-          // Intentional state restoration from localStorage.
-          setJoinedEvents(parsed.joinedEvents);
+        if (Array.isArray(parsed.joinedEvents)) {
+          const validEventIds = new Set(
+            initialEvents.map((event) => event.id)
+          );
+
+          setJoinedEvents(
+            parsed.joinedEvents.filter((id) => validEventIds.has(id))
+          );
         }
       }
     } catch (error) {
@@ -48,24 +71,40 @@ export function CoastWatchProvider({ children }) {
   // Save data whenever it changes
   useEffect(() => {
     if (ready) {
-      localStorage.setItem(
-        "coastwatch-state",
-        JSON.stringify({ reports, joinedEvents })
-      );
+      try {
+        localStorage.setItem(
+          "coastwatch-state",
+          JSON.stringify({ reports, joinedEvents })
+        );
+      } catch (error) {
+        console.error("Could not save demo data", error);
+      }
     }
   }, [reports, joinedEvents, ready]);
 
   function addReport(report) {
-    setReports((current) => [
-      {
-        ...report,
-        id: `CW-${1043 + current.length - initialReports.length}`,
-        status: "Open",
-        date: new Date().toISOString().slice(0, 10),
-        reporter: "You",
-      },
-      ...current,
-    ]);
+    setReports((current) => {
+      const highestNumber = current.reduce((highest, item) => {
+        const match = /^CW-(\d+)$/.exec(item.id);
+
+        return match
+          ? Math.max(highest, Number(match[1]))
+          : highest;
+      }, 1042);
+
+      const nextNumber = highestNumber + 1;
+
+      return [
+        {
+          ...report,
+          id: `CW-${nextNumber}`,
+          status: "Open",
+          date: new Date().toISOString().slice(0, 10),
+          reporter: "You",
+        },
+        ...current,
+      ];
+    });
   }
 
   function joinEvent(id) {
@@ -77,7 +116,12 @@ export function CoastWatchProvider({ children }) {
   function resetDemo() {
     setReports(initialReports);
     setJoinedEvents([]);
-    localStorage.removeItem("coastwatch-state");
+
+    try {
+      localStorage.removeItem("coastwatch-state");
+    } catch (error) {
+      console.error("Could not reset demo data", error);
+    }
   }
 
   const value = useMemo(
