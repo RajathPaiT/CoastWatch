@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCoastWatch } from "../../../context/CoastWatchContext";
 import StatusBadge from "../../../components/StatusBadge";
-
 export default function ReportDetail() {
   const { id } = useParams();
   const { reports } = useCoastWatch();
@@ -56,7 +55,11 @@ export default function ReportDetail() {
           </span>
           <span>
             <b>Date</b>
-            {report.date}
+            {new Date(`${report.date}T00:00:00`).toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
           </span>
           <span>
             <b>Severity</b>

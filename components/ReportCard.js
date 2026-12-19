@@ -2,7 +2,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import StatusBadge from "./StatusBadge";
-
 export default function ReportCard({ report }) {
   return (
     <Link href={`/reports/${report.id}`} className="report-card">

@@ -1,13 +1,12 @@
 "use client";
-
 import {
+  useCallback,
   createContext,
   useContext,
   useEffect,
   useMemo,
   useState,
 } from "react";
-
 import { initialReports, initialEvents } from "../data/dummyData";
 
 const CoastWatchContext = createContext(null);
@@ -107,11 +106,23 @@ export function CoastWatchProvider({ children }) {
     });
   }
 
-  function joinEvent(id) {
-    setJoinedEvents((current) =>
-      current.includes(id) ? current : [...current, id]
-    );
-  }
+  const joinEvent = useCallback((id) => {
+    setJoinedEvents((current) => {
+      if (current.includes(id)) return current;
+
+      const event = events.find((item) => item.id === id);
+      if (!event) return current;
+
+      const registeredCount = current.filter(
+        (eventId) => eventId === id
+      ).length;
+      if (event.volunteers + registeredCount >= event.capacity) {
+        return current;
+      }
+
+      return [...current, id];
+    });
+  }, [events]);
 
   function resetDemo() {
     setReports(initialReports);
@@ -133,7 +144,7 @@ export function CoastWatchProvider({ children }) {
       joinEvent,
       resetDemo,
     }),
-    [reports, events, joinedEvents]
+    [reports, events, joinedEvents, joinEvent]
   );
 
   return (

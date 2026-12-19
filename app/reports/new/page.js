@@ -9,9 +9,17 @@ const [form,setForm]=useState({title:"",location:"",category:"Plastic waste",sev
 const [error,setError]=useState("");
 function update(e){setForm({...form,[e.target.name]:e.target.value});
 }function submit(e){e.preventDefault();
-if(!form.title.trim()||!form.location.trim()||!form.description.trim()){setError("Please complete all required fields.");
+const cleanedForm={
+title:form.title.trim(),
+location:form.location.trim(),
+category:form.category,
+severity:form.severity,
+description:form.description.trim()
+};
+if(!cleanedForm.title||!cleanedForm.location||!cleanedForm.description){setError("Please complete all required fields.");
 return;
-}addReport({...form,image:"https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=900"});
+}setError("");
+addReport({...cleanedForm,image:"https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=900"});
 router.push("/reports");
 }return <main className="page-shell narrow-shell">
   <Link href="/reports" className="back-link">← Back to reports</Link>
