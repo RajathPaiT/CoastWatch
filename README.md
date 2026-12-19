@@ -125,7 +125,7 @@ DWaste is a waste management platform that focuses on improving waste reduction 
 
 CoastWatch takes inspiration from the idea of using technology to make environmental problems more visible and encourage community participation.
 
-While DWaste focuses on general waste management, CoastWatch focuses specifically on coastal pollution. It allows users to submit pollution reports, explore reported issues, view community activity, and participate in cleanup events.
+While DWaste focuses on general waste management, CoastWatch focuses specifically on coastal pollution. It allows users to submit pollution reports, explore reported issues, view community activity, and participate in cleanup events..
 
 CoastWatch is an independent student project and is not affiliated with DWaste..
 
