@@ -15,6 +15,7 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js (LTS)
 - npm
 - VS Code (recommended)
@@ -22,108 +23,6 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 ### Installation
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/RajathPaiT/CoastWatch.git
-   ```
-2. Navigate into the project:
-   ```bash
-   cd CoastWatch
-   ```
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-5. Open http://localhost:3000 in your browser.
-
-## Application Pages
-
-| Route | Description |
-|---|---|
-| `/` | Landing page |
-| `/dashboard` | Community dashboard |
-| `/reports` | Search and filter pollution reports |
-| `/reports/new` | Submit a demo pollution report |
-| `/reports/CW-1042` | Example report details |
-| `/events` | Browse and join demo cleanup events |
-| `/impact` | Demo activity and impact breakdown |
-
-## State Management and Data
-
-- `context/CoastWatchContext.js` uses React Context API to share reports, events and event registrations.
-- `data/dummyData.js` contains sample application data.
-- Browser localStorage is used for demo persistence.
-
-## Project Limitations
-
-This is a frontend MVP prototype. It does not currently include:
-
-- A backend or cloud database
-- Real-time geolocation
-- Government or authority integration
-- Verified real-world cleanup events
-- Persistent photo uploads
-
-## Demo Data Disclaimer
-
-Locations, people, pollution reports, event details and impact metrics are illustrative sample data. They should not be presented as verified environmental reports or confirmed real-world events.
-
-## Team Contributions
-
-**Rajath Pai T (Member 1)**
-- Application setup and configuration (Issue 1)
-- Shared layout and navigation bar (Issue 2)
-- Community dashboard (Issue 4)
-- Reusable UI components (Issue 8)
-- React Context provider and state management (Issue 9)
-- Optional dark mode (Issue 12)
-
-**Aniruddh V Nayak (Member 2)**
-- Landing page (Issue 3)
-- Pollution report submission form (Issue 5)
-- Reports explorer and filtering (Issue 6)
-- Cleanup events and volunteer registration (Issue 7)
-- Sample data creation (Issue 10)
-- Responsive design (Issue 11)
-
-**Ankush N Shetty (Member 3)**
-- Collaborative testing and bug identification (Issue 13)
-- Collaborative documentation and final presentation (Issue 14)
-
-**All Three Members**
-- Testing CoastWatch functionality and fixing bugs (Issue 13)
-- Preparing project documentation and final presentation (Issue 14)
-- Product research and idea discussion
-- Wireframe planning and review
-- Pull request reviews
-- Final project demonstration
-
-## Commit Message Convention
-
-We use descriptive commit messages to track development:
-
-- `feat: add coastal dashboard layout`
-- `feat: implement report submission flow`
-- `feat: add cleanup event registration`
-- `feat: add impact summary`
-- `docs: add design system and setup guide`
-- `fix: improve mobile report cards`
-
----
-
-
-## Product Inspiration
-
-**Inspired by:** [DWaste – AI Insights for Waste Reduction](https://www.producthunt.com/products/deep-waste)
-
-DWaste uses AI technology to help identify waste and provide disposal guidance. It also encourages responsible waste management through rewards.
-
-CoastWatch takes inspiration from the idea of using technology to encourage better environmental practices. We adapt this concept to coastal pollution by allowing communities to report pollution, explore environmental issues, and participate in cleanup activities.
-
-CoastWatch is an independent student project and is not affiliated with DWaste.
-
-
-**CoastWatch — Together for Cleaner Coasts.**
