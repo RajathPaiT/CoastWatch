@@ -73,26 +73,33 @@ Locations, people, pollution reports, event details and impact metrics are illus
 
 ## Team Contributions
 
-Rajath Pai T
-- Application setup
-- Shared layout and navigation bar
-- React Context provider
-- Dashboard
-- Reports state management
-- GitHub integration
+**Rajath Pai T (Member 1)**
+- Application setup and configuration (Issue 1)
+- Shared layout and navigation bar (Issue 2)
+- Community dashboard (Issue 4)
+- Reusable UI components (Issue 8)
+- React Context provider and state management (Issue 9)
+- Optional dark mode (Issue 12)
 
-Aniruddh V Nayak
-- Landing page
-- Pollution report form and details UI
-- Cleanup event cards
-- Impact dashboard
-- Responsive design and documentation
+**Aniruddh V Nayak (Member 2)**
+- Landing page (Issue 3)
+- Pollution report submission form (Issue 5)
+- Reports explorer and filtering (Issue 6)
+- Cleanup events and volunteer registration (Issue 7)
+- Sample data creation (Issue 10)
+- Responsive design (Issue 11)
 
-**Both Members**
-- User research and wireframing
+**Ankush N Shetty (Member 3)**
+- Collaborative testing and bug identification (Issue 13)
+- Collaborative documentation and final presentation (Issue 14)
+
+**All Three Members**
+- Testing CoastWatch functionality and fixing bugs (Issue 13)
+- Preparing project documentation and final presentation (Issue 14)
+- Product research and idea discussion
+- Wireframe planning and review
 - Pull request reviews
-- Testing and debugging
-- Final presentation and demonstration
+- Final project demonstration
 
 ## Commit Message Convention
 
@@ -106,5 +113,21 @@ We use descriptive commit messages to track development:
 - `fix: improve mobile report cards`
 
 ---
+
+
+## Product Inspiration
+
+**Inspired by:** DWaste – AI Insights for Waste Reduction
+
+**Source:** https://www.producthunt.com/products/deep-waste
+
+DWaste is a waste management platform that focuses on improving waste reduction through technology, analytics, and community engagement.
+
+CoastWatch takes inspiration from the idea of using technology to make environmental problems more visible and encourage community participation.
+
+While DWaste focuses on general waste management, CoastWatch focuses specifically on coastal pollution. It allows users to submit pollution reports, explore reported issues, view community activity, and participate in cleanup events.
+
+CoastWatch is an independent student project and is not affiliated with DWaste.
+
 
 **CoastWatch — Together for Cleaner Coasts.**
