@@ -127,7 +127,7 @@ CoastWatch takes inspiration from the idea of using technology to make environme
 
 While DWaste focuses on general waste management, CoastWatch focuses specifically on coastal pollution. It allows users to submit pollution reports, explore reported issues, view community activity, and participate in cleanup events.
 
-CoastWatch is an independent student project and is not affiliated with DWaste.
+CoastWatch is an independent student project and is not affiliated with DWaste..
 
 
 **CoastWatch — Together for Cleaner Coasts.**
