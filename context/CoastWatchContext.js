@@ -7,148 +7,258 @@ import {
   useMemo,
   useState,
 } from "react";
+import {
+  collection,
+  doc,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
 import { initialReports, initialEvents } from "../data/dummyData";
+import { db } from "../lib/firebase";
 
 const CoastWatchContext = createContext(null);
+const sampleReportIds = new Set(initialReports.map((report) => report.id));
+const validEventIds = new Set(initialEvents.map((event) => String(event.id)));
+
+function getVisitorId() {
+  let visitorId = localStorage.getItem("coastwatch-visitor-id");
+
+  if (!visitorId) {
+    visitorId = crypto.randomUUID();
+    localStorage.setItem("coastwatch-visitor-id", visitorId);
+  }
+
+  return visitorId;
+}
+
+function isValidSavedReport(report) {
+  return (
+    report &&
+    [
+      "id",
+      "title",
+      "location",
+      "category",
+      "severity",
+      "status",
+      "date",
+      "reporter",
+      "description",
+      "image",
+    ].every((field) => typeof report[field] === "string")
+  );
+}
+
+async function migrateSavedDemoData(visitorId) {
+  const migrationKey = "coastwatch-firestore-migrated";
+  if (localStorage.getItem(migrationKey) === "true") return;
+
+  const saved = localStorage.getItem("coastwatch-state");
+  if (saved) {
+    const parsed = JSON.parse(saved);
+
+    if (Array.isArray(parsed.reports)) {
+      const oldReports = parsed.reports.filter(
+        (report) =>
+          isValidSavedReport(report) &&
+          /^CW-\d+$/.test(report.id) &&
+          !sampleReportIds.has(report.id)
+      );
+
+      for (const report of oldReports) {
+        const reportRef = doc(
+          db,
+          "reports",
+          `legacy_${visitorId}_${report.id}`
+        );
+
+        await runTransaction(db, async (transaction) => {
+          const existingReport = await transaction.get(reportRef);
+          if (existingReport.exists()) return;
+
+          transaction.set(reportRef, {
+            ...report,
+            id: `CW-${reportRef.id}`,
+          });
+        });
+      }
+    }
+
+    if (Array.isArray(parsed.joinedEvents)) {
+      const oldEventIds = parsed.joinedEvents
+        .map(String)
+        .filter((id) => validEventIds.has(id));
+
+      for (const eventId of oldEventIds) {
+        const signupRef = doc(
+          db,
+          "eventSignups",
+          `${eventId}_${visitorId}`
+        );
+
+        await runTransaction(db, async (transaction) => {
+          const existingSignup = await transaction.get(signupRef);
+          if (existingSignup.exists()) return;
+
+          transaction.set(signupRef, {
+            eventId,
+            visitorId,
+            createdAt: serverTimestamp(),
+          });
+        });
+      }
+    }
+
+    localStorage.removeItem("coastwatch-state");
+  }
+
+  localStorage.setItem(migrationKey, "true");
+}
 
 export function CoastWatchProvider({ children }) {
   const [reports, setReports] = useState(initialReports);
-  const [events] = useState(initialEvents);
-  const [joinedEvents, setJoinedEvents] = useState([]);
-  const [ready, setReady] = useState(false);
+  const [eventSignups, setEventSignups] = useState([]);
+  const [visitorId, setVisitorId] = useState("");
+  const [firebaseError, setFirebaseError] = useState("");
+  const events = initialEvents;
 
-  // Load saved demo data
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("coastwatch-state");
-
-      if (saved) {
-        const parsed = JSON.parse(saved);
-
-        if (Array.isArray(parsed.reports)) {
-          const validReports = parsed.reports.filter(
-            (report) =>
-              report &&
-              [
-                "id",
-                "title",
-                "location",
-                "category",
-                "severity",
-                "status",
-                "date",
-                "reporter",
-                "description",
-                "image",
-              ].every((field) => typeof report[field] === "string")
-          );
-
-          if (validReports.length === parsed.reports.length) {
-            // Intentional restoration from localStorage.
-            
-            setReports(validReports);
-          }
-        }
-
-        if (Array.isArray(parsed.joinedEvents)) {
-          const validEventIds = new Set(
-            initialEvents.map((event) => event.id)
-          );
-
-          setJoinedEvents(
-            parsed.joinedEvents.filter((id) => validEventIds.has(id))
-          );
-        }
-      }
-    } catch (error) {
-      console.error("Could not load saved demo data", error);
+    if (!db) {
+      setFirebaseError(
+        "Firebase is not configured. Add the NEXT_PUBLIC_FIREBASE settings and restart the app."
+      );
+      return;
     }
 
-    setReady(true);
+    let currentVisitorId;
+    try {
+      currentVisitorId = getVisitorId();
+      setVisitorId(currentVisitorId);
+    } catch (error) {
+      setFirebaseError(`Could not initialize Firebase in this browser: ${error.message}`);
+      return;
+    }
+
+    const unsubscribeReports = onSnapshot(
+      collection(db, "reports"),
+      (snapshot) => {
+        const remoteReports = snapshot.docs.map((report) => report.data());
+        setReports(
+          [...initialReports, ...remoteReports].sort((a, b) =>
+            b.date.localeCompare(a.date)
+          )
+        );
+      },
+      (error) => {
+        setFirebaseError(`Could not load shared reports: ${error.message}`);
+      }
+    );
+
+    const unsubscribeSignups = onSnapshot(
+      collection(db, "eventSignups"),
+      (snapshot) => {
+        setEventSignups(
+          snapshot.docs.map((signup) => signup.data())
+        );
+      },
+      (error) => {
+        setFirebaseError(`Could not load event registrations: ${error.message}`);
+      }
+    );
+
+    migrateSavedDemoData(currentVisitorId).catch((error) => {
+      setFirebaseError(`Could not move saved demo data to Firestore: ${error.message}`);
+    });
+
+    return () => {
+      unsubscribeReports();
+      unsubscribeSignups();
+    };
   }, []);
 
-  // Save data whenever it changes
-  useEffect(() => {
-    if (ready) {
-      try {
-        localStorage.setItem(
-          "coastwatch-state",
-          JSON.stringify({ reports, joinedEvents })
-        );
-      } catch (error) {
-        console.error("Could not save demo data", error);
-      }
-    }
-  }, [reports, joinedEvents, ready]);
+  const joinedEvents = useMemo(
+    () =>
+      eventSignups
+        .filter((signup) => signup.visitorId === visitorId)
+        .map((signup) => Number(signup.eventId)),
+    [eventSignups, visitorId]
+  );
 
-  function addReport(report) {
-    setReports((current) => {
-      const highestNumber = current.reduce((highest, item) => {
-        const match = /^CW-(\d+)$/.exec(item.id);
+  const addReport = useCallback(async (report) => {
+    if (!db) throw new Error("Firebase is not configured.");
 
-        return match
-          ? Math.max(highest, Number(match[1]))
-          : highest;
-      }, 1042);
-
-      const nextNumber = highestNumber + 1;
-
-      return [
-        {
-          ...report,
-          id: `CW-${nextNumber}`,
-          status: "Open",
-          date: new Date().toISOString().slice(0, 10),
-          reporter: "You",
-        },
-        ...current,
-      ];
+    const reportRef = doc(collection(db, "reports"));
+    await setDoc(reportRef, {
+      ...report,
+      id: `CW-${reportRef.id}`,
+      status: "Open",
+      date: new Date().toISOString().slice(0, 10),
+      reporter: "You",
     });
-  }
+  }, []);
 
-  const joinEvent = useCallback((id) => {
-    setJoinedEvents((current) => {
-      if (current.includes(id)) return current;
+  const joinEvent = useCallback(async (id) => {
+    if (!db || !visitorId) throw new Error("Firebase is not ready.");
 
-      const event = events.find((item) => item.id === id);
-      if (!event) return current;
+    const event = events.find((item) => item.id === id);
+    if (!event) throw new Error("This event is not available.");
 
-      const registeredCount = current.filter(
-        (eventId) => eventId === id
+    const eventId = String(id);
+    const signupRef = doc(
+      db,
+      "eventSignups",
+      `${eventId}_${visitorId}`
+    );
+
+    await runTransaction(db, async (transaction) => {
+      const existingSignup = await transaction.get(signupRef);
+      if (existingSignup.exists()) return;
+
+      const registeredCount = eventSignups.filter(
+        (signup) => signup.eventId === eventId
       ).length;
       if (event.volunteers + registeredCount >= event.capacity) {
-        return current;
+        throw new Error("This event is full.");
       }
 
-      return [...current, id];
+      transaction.set(signupRef, {
+        eventId,
+        visitorId,
+        createdAt: serverTimestamp(),
+      });
     });
-  }, [events]);
-
-  function resetDemo() {
-    setReports(initialReports);
-    setJoinedEvents([]);
-
-    try {
-      localStorage.removeItem("coastwatch-state");
-    } catch (error) {
-      console.error("Could not reset demo data", error);
-    }
-  }
+  }, [eventSignups, events, visitorId]);
 
   const value = useMemo(
     () => ({
       reports,
       events,
       joinedEvents,
+      eventSignups,
+      firebaseError,
       addReport,
       joinEvent,
-      resetDemo,
     }),
-    [reports, events, joinedEvents, joinEvent]
+    [
+      reports,
+      events,
+      joinedEvents,
+      eventSignups,
+      firebaseError,
+      addReport,
+      joinEvent,
+    ]
   );
 
   return (
     <CoastWatchContext.Provider value={value}>
+      {firebaseError && (
+        <p className="firebase-notice" role="alert">
+          {firebaseError}
+        </p>
+      )}
       {children}
     </CoastWatchContext.Provider>
   );

@@ -2,14 +2,28 @@
 "use client";
 import Image from "next/image";
 import { MapPin, CalendarDays, Clock, Users } from "lucide-react";
+import { useState } from "react";
 import { useCoastWatch } from "../context/CoastWatchContext";
 
 export default function EventCard({ event }) {
-  const { joinedEvents, joinEvent } = useCoastWatch();
+  const { joinedEvents, eventSignups, joinEvent } = useCoastWatch();
+  const [error, setError] = useState("");
 
   const joined = joinedEvents.includes(event.id);
-  const registeredCount = joinedEvents.filter((id) => id === event.id).length;
+  const registeredCount = eventSignups.filter(
+    (signup) => signup.eventId === String(event.id)
+  ).length;
   const isFull = event.volunteers + registeredCount >= event.capacity;
+
+  async function handleJoin() {
+    setError("");
+
+    try {
+      await joinEvent(event.id);
+    } catch (joinError) {
+      setError(`Could not join this event: ${joinError.message}`);
+    }
+  }
 
   return (
     <article className="event-card">
@@ -62,7 +76,7 @@ export default function EventCard({ event }) {
                 ? "button button-outline"
                 : "button button-primary"
           }
-          onClick={() => joinEvent(event.id)}
+          onClick={handleJoin}
           disabled={joined || isFull}
           aria-label={
             joined
@@ -78,6 +92,7 @@ export default function EventCard({ event }) {
               ? "Event is full"
               : "Join this cleanup"}
         </button>
+        {error && <p className="form-error" role="alert">{error}</p>}
       </div>
     </article>
   );

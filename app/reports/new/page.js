@@ -7,8 +7,9 @@ export default function NewReport(){const {addReport}=useCoastWatch();
 const router=useRouter();
 const [form,setForm]=useState({title:"",location:"",category:"Plastic waste",severity:"Medium",description:""});
 const [error,setError]=useState("");
+const [submitting,setSubmitting]=useState(false);
 function update(e){setForm({...form,[e.target.name]:e.target.value});
-}function submit(e){e.preventDefault();
+}async function submit(e){e.preventDefault();
 const cleanedForm={
 title:form.title.trim(),
 location:form.location.trim(),
@@ -19,8 +20,15 @@ description:form.description.trim()
 if(!cleanedForm.title||!cleanedForm.location||!cleanedForm.description){setError("Please complete all required fields.");
 return;
 }setError("");
-addReport({...cleanedForm,image:"https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=900"});
-router.push("/reports");
+setSubmitting(true);
+try {
+  await addReport({...cleanedForm,image:"https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=900"});
+  router.push("/reports");
+} catch (saveError) {
+  setError(`Could not save your report: ${saveError.message}`);
+} finally {
+  setSubmitting(false);
+}
 }return <main className="page-shell narrow-shell">
   <Link href="/reports" className="back-link">← Back to reports</Link>
   <div className="page-heading">
@@ -56,8 +64,8 @@ router.push("/reports");
 </label>
 <div className="upload-placeholder">Photo upload is represented by sample imagery in this milestone prototype.</div>{error&&<p className="form-error">{error}</p>}<div className="form-actions">
   <Link href="/reports" className="button button-outline">Cancel</Link>
-  <button className="button button-primary" type="submit">Submit report →</button>
+  <button className="button button-primary" type="submit" disabled={submitting}>{submitting?"Saving report...":"Submit report →"}</button>
 </div>
-<p className="form-footnote">Prototype notice: this report is saved in this browser only. It is not sent to an authority.</p>
+<p className="form-footnote">Reports are shared through this project&apos;s Firebase Firestore database. Sample images are illustrative and are not uploaded.</p>
 </form>
 </main>}

@@ -9,8 +9,9 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 - JavaScript
 - CSS
 - React Context API
+- Firebase Cloud Firestore
 - Local sample data
-- Browser localStorage for demo persistence
+- Browser localStorage for a pseudonymous event-registration ID
 
 ## Getting Started
 
@@ -72,7 +73,11 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 
 ## Data and Limitations
 
-This is a functional prototype using local sample data and browser localStorage. Data is stored locally in the browser and is not synchronized between users or devices. A production version would require a backend, database, authentication, and real-time data integration.
+The app uses Firebase Cloud Firestore for shared pollution reports and event registrations. The sample reports and event descriptions remain local illustrative data. Configure the Firebase web app settings in `.env.local` using `.env.example` as a template, create a Firestore database on the Spark plan, then publish the rules in `firestore.rules` from the Firebase console.
+
+Authentication is intentionally not enabled. The rules allow public reads and validated document creation, but do not allow edits or deletes. Because access is public, this setup is suitable only for a non-sensitive college demo; anyone can submit records and potentially consume the project's free quota. Do not store personal or confidential information. Firebase web app config is exposed to the browser by design; Firestore rules, not the config values, control database access.
+
+Submitted reports and registrations sync between visitors in real time. Event registrations use a random ID stored in the visitor's browser to prevent repeat sign-ups from that browser; this is not authentication and can be reset or bypassed. Previously saved demo reports and registrations are migrated to Firestore the first time the app connects.
 
 ## Project Team
 

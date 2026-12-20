@@ -71,8 +71,8 @@ export default function ReportDetail() {
         <p>{report.description}</p>
 
         <div className="demo-note">
-          Status and report information are sample application data. Reports
-          are not verified by an authority.
+          Reports in this prototype are community-submitted and have not been
+          verified by an authority.
         </div>
       </div>
     </main>
