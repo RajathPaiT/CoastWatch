@@ -1,43 +1,102 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function validReport() {
       let data = request.resource.data;
+
       return data.keys().hasAll([
-          'id',
-          'title',
-          'location',
-          'category',
-          'severity',
-          'status',
-          'date',
-          'reporter',
-          'description',
-          'image'
-        ])
-        && data.keys().hasOnly([
-          'id',
-          'title',
-          'location',
-          'category',
-          'severity',
-          'status',
-          'date',
-          'reporter',
-          'description',
-          'image'
-        ])
-        && data.id is string
-        && data.id.size() > 0
-        && data.id.size() <= 100
-        && data.title is string
-        && data.title.size() > 0
-        && data.title.size() <= 120
-        && data.location is string
-        && data.location.size() > 0
-        && data.location.size() <= 160
-        && data.category in [
+        'id',
+        'title',
+        'location',
+        'category',
+        'severity',
+        'status',
+        'date',
+        'reporter',
+        'description',
+        'image',
+        'userId'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'title',
+        'location',
+        'category',
+        'severity',
+        'status',
+        'date',
+        'reporter',
+        'description',
+        'image',
+        'userId'
+      ])
+      && data.id is string
+      && data.id.size() > 0
+      && data.id.size() <= 200
+      && data.title is string
+      && data.title.size() > 0
+      && data.title.size() <= 120
+      && data.location is string
+      && data.location.size() > 0
+      && data.location.size() <= 160
+      && data.category in [
+        'Plastic waste',
+        'Fishing waste',
+        'Dumping',
+        'Oil or chemical spill',
+        'Construction debris',
+        'Other'
+      ]
+      && data.severity in ['Low', 'Medium', 'High']
+      && data.status == 'Open'
+      && data.date is string
+      && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+      && data.reporter == 'You'
+      && data.description is string
+      && data.description.size() > 0
+      && data.description.size() <= 2000
+      && data.image == 'https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=900'
+      && data.userId == request.auth.uid;
+    }
+
+    function ownsReport() {
+      return signedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    match /reports/{reportId} {
+
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && validReport();
+
+      allow update: if ownsReport()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            'title',
+            'location',
+            'category',
+            'severity',
+            'description'
+          ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.location is string
+        && request.resource.data.location.size() > 0
+        && request.resource.data.location.size() <= 160
+        && request.resource.data.category in [
           'Plastic waste',
           'Fishing waste',
           'Dumping',
@@ -45,26 +104,18 @@ service cloud.firestore {
           'Construction debris',
           'Other'
         ]
-        && data.severity in ['Low', 'Medium', 'High']
-        && data.status == 'Open'
-        && data.date is string
-        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && data.reporter == 'You'
-        && data.description is string
-        && data.description.size() > 0
-        && data.description.size() <= 2000
-        && data.image == 'https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=900';
-    }
+        && request.resource.data.severity in ['Low', 'Medium', 'High']
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 2000;
 
-    match /reports/{reportId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && validReport();
-      allow update, delete: if false;
+      allow delete: if ownsReport();
     }
 
     match /eventSignups/{signupId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null
+
+      allow read: if signedIn();
+      allow create: if signedIn()
         && request.resource.data.keys().hasAll([
           'eventId',
           'userId',
@@ -79,6 +130,7 @@ service cloud.firestore {
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.createdAt == request.time
         && signupId == request.resource.data.eventId + '_' + request.auth.uid;
+
       allow update, delete: if false;
     }
   }
