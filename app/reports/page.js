@@ -6,7 +6,8 @@ import ReportCard from "../../components/ReportCard";
 export default function Reports(){const {reports}=useCoastWatch();
 const [query,setQuery]=useState("");
 const [status,setStatus]=useState("All");
-const filtered=useMemo(()=>reports.filter(r=>(status==="All"||r.status===status)&&`${r.title} ${r.location} ${r.category}`.toLowerCase().includes(query.toLowerCase())),[reports,query,status]);
+const normalizedQuery=query.trim().toLowerCase();
+const filtered=useMemo(()=>reports.filter(r=>(status==="All"||r.status===status)&&`${r.title} ${r.location} ${r.category}`.toLowerCase().includes(normalizedQuery)),[reports,status,normalizedQuery]);
 return <main className="page-shell">
   <div className="page-heading">
     <div>

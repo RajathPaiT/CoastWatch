@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root {
-  --navy:#102c35;
-  --teal:#087e80;
-  --mint:#dff4ee;
-  --bg:#f5f8f7;
-  --text:#19333a;
-  --muted:#718187;
-  --line:#e3ebea;
-  --white:#fff
+body.dark-mode {
+  --navy:#d8f0ec;
+  --teal:#42c4bd;
+  --mint:#214a4b;
+  --bg:#10262d;
+  --text:#e3f2ef;
+  --muted:#a2bcbc;
+  --line:#29474c;
+  --white:#19343b;
 }
 * {
   box-sizing:border-box

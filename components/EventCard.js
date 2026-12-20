@@ -1,6 +1,5 @@
 
 "use client";
-
 import Image from "next/image";
 import { MapPin, CalendarDays, Clock, Users } from "lucide-react";
 import { useCoastWatch } from "../context/CoastWatchContext";
@@ -9,6 +8,8 @@ export default function EventCard({ event }) {
   const { joinedEvents, joinEvent } = useCoastWatch();
 
   const joined = joinedEvents.includes(event.id);
+  const registeredCount = joinedEvents.filter((id) => id === event.id).length;
+  const isFull = event.volunteers + registeredCount >= event.capacity;
 
   return (
     <article className="event-card">
@@ -49,16 +50,33 @@ export default function EventCard({ event }) {
 
           <span>
             <Users size={15} />
-            {event.volunteers + (joined ? 1 : 0)} / {event.capacity} volunteers
+            {event.volunteers + registeredCount} / {event.capacity} volunteers
           </span>
         </div>
 
         <button
-          className={joined ? "button button-joined" : "button button-primary"}
+          className={
+            joined
+              ? "button button-joined"
+              : isFull
+                ? "button button-outline"
+                : "button button-primary"
+          }
           onClick={() => joinEvent(event.id)}
-          disabled={joined}
+          disabled={joined || isFull}
+          aria-label={
+            joined
+              ? "Already registered"
+              : isFull
+                ? "Event is full"
+                : "Join this cleanup"
+          }
         >
-          {joined ? "✓ You're registered" : "Join this cleanup"}
+          {joined
+            ? "✓ You're registered"
+            : isFull
+              ? "Event is full"
+              : "Join this cleanup"}
         </button>
       </div>
     </article>
