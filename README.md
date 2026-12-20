@@ -11,6 +11,7 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 - React Context API
 - Firebase Authentication (Google and email/password)
 - Firebase Cloud Firestore
+- Gemini chat assistant (Next.js API route)
 - Local sample data
 
 ## Getting Started
@@ -41,13 +42,25 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
    npm install
    ```
 
-4. Start the development server:
+4. Create `.env.local` from `.env.example` and fill in the values:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+   Skip the copy command if `.env.local` already exists. Set the `NEXT_PUBLIC_FIREBASE_*` values from your Firebase web app config. `GOOGLE_API_KEY` is optional and is only needed for the Gemini chat assistant. Keep `.env.local` private; it is ignored by Git.
+
+5. In Firebase Console, enable **Google** and **Email/Password** under **Authentication → Sign-in method**. Add `localhost` to **Authorized domains** for local development.
+
+6. Create a Cloud Firestore database on the Spark plan. In its **Rules** tab, publish the contents of `firestore.rules`.
+
+7. Start the development server:
 
    ```bash
    npm run dev
    ```
 
-5. Open http://localhost:3000 in your browser.
+8. Open http://localhost:3000 in your browser.
 
 ## Available Routes
 
@@ -69,16 +82,18 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 - Report filtering by status
 - Cleanup event participation
 - Impact statistics dashboard
+- Google and email/password sign-in, with account creation
 - Protected routes and Firebase data
 - Shared report and event data using Firestore
+- Authenticated coastal-care chat assistant
 
 ## Data and Limitations
 
-The app uses Firebase Cloud Firestore for shared pollution reports and event registrations. The sample reports and event descriptions remain local illustrative data. Configure the Firebase web app settings in `.env.local` using `.env.example` as a template, create a Firestore database on the Spark plan, then publish the rules in `firestore.rules` from the Firebase console.
+Firebase Authentication provides Google and email/password sign-in. The sign-in page also lets visitors create an email/password account. Sign-in is required before accessing app pages, Firestore data, or the chat API.
 
-Firebase Authentication provides Google and email/password sign-in. Sign-in is required before accessing application pages, Firestore data, or the chat API. Enable both providers in Firebase Console under **Authentication → Sign-in method**, and add `localhost` to authorized domains for local development.
+Firestore rules require an authenticated user to read data and create validated reports or event registrations; edits and deletes are not allowed. The Firebase web app config is exposed to the browser by design, while Firestore rules enforce database access. Submitted reports and registrations sync between signed-in users in real time. Event registrations are tied to the signed-in Firebase user. Previously saved demo reports and registrations are migrated the first time a user signs in on that browser.
 
-Firestore rules require an authenticated user to read data and create validated reports or event registrations; edits and deletes are not allowed. The web app config is exposed to the browser by design, while Firestore rules enforce access. Submitted reports and registrations sync between signed-in users in real time. Event registrations are tied to the signed-in Firebase user. Previously saved demo reports and registrations are migrated the first time a user signs in on that browser.
+Sample reports and event descriptions are illustrative. Report photos use a sample image; the app does not upload user photos. The Gemini chat assistant requires a separate server-side `GOOGLE_API_KEY`; do not prefix it with `NEXT_PUBLIC_` or commit it.
 
 ## Project Team
 
