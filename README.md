@@ -9,9 +9,9 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 - JavaScript
 - CSS
 - React Context API
+- Firebase Authentication (Google and email/password)
 - Firebase Cloud Firestore
 - Local sample data
-- Browser localStorage for a pseudonymous event-registration ID
 
 ## Getting Started
 
@@ -53,7 +53,7 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 
 | Route | Description |
 |---|---|
-| `/` | Landing page |
+| `/` | Sign in or create an account |
 | `/dashboard` | Pollution statistics dashboard |
 | `/reports` | View and filter pollution reports |
 | `/reports/new` | Submit a pollution report |
@@ -69,15 +69,16 @@ Community-powered coastal pollution reporting and cleanup coordination platform,
 - Report filtering by status
 - Cleanup event participation
 - Impact statistics dashboard
-- Persistent demo data using localStorage
+- Protected routes and Firebase data
+- Shared report and event data using Firestore
 
 ## Data and Limitations
 
 The app uses Firebase Cloud Firestore for shared pollution reports and event registrations. The sample reports and event descriptions remain local illustrative data. Configure the Firebase web app settings in `.env.local` using `.env.example` as a template, create a Firestore database on the Spark plan, then publish the rules in `firestore.rules` from the Firebase console.
 
-Authentication is intentionally not enabled. The rules allow public reads and validated document creation, but do not allow edits or deletes. Because access is public, this setup is suitable only for a non-sensitive college demo; anyone can submit records and potentially consume the project's free quota. Do not store personal or confidential information. Firebase web app config is exposed to the browser by design; Firestore rules, not the config values, control database access.
+Firebase Authentication provides Google and email/password sign-in. Sign-in is required before accessing application pages, Firestore data, or the chat API. Enable both providers in Firebase Console under **Authentication → Sign-in method**, and add `localhost` to authorized domains for local development.
 
-Submitted reports and registrations sync between visitors in real time. Event registrations use a random ID stored in the visitor's browser to prevent repeat sign-ups from that browser; this is not authentication and can be reset or bypassed. Previously saved demo reports and registrations are migrated to Firestore the first time the app connects.
+Firestore rules require an authenticated user to read data and create validated reports or event registrations; edits and deletes are not allowed. The web app config is exposed to the browser by design, while Firestore rules enforce access. Submitted reports and registrations sync between signed-in users in real time. Event registrations are tied to the signed-in Firebase user. Previously saved demo reports and registrations are migrated the first time a user signs in on that browser.
 
 ## Project Team
 

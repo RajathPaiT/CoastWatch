@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, Waves, X } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 
 const starterMessage = {
   role: "assistant",
@@ -20,6 +21,7 @@ function getReplyText(reply) {
 }
 
 export default function ChatWidget() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([starterMessage]);
   const [draft, setDraft] = useState("");
@@ -44,9 +46,13 @@ export default function ChatWidget() {
     setSending(true);
 
     try {
+      const idToken = await user.getIdToken();
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({ message }),
       });
       const data = await response.json();

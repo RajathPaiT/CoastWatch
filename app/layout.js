@@ -1,13 +1,13 @@
 import "./globals.css";
-import { CoastWatchProvider } from "../context/CoastWatchContext";
-import Navbar from "../components/Navbar";
-import ChatWidget from "../components/ChatWidget";
+import { AuthProvider } from "../context/AuthContext";
+import AuthBoundary from "../components/AuthBoundary";
 export const metadata = { title: "CoastWatch | Protect our coastlines", description: "Community-powered coastal pollution monitoring." };
 export default function RootLayout({ children }) {
 return <html lang="en">
   <body>
-    <CoastWatchProvider>
-      <Navbar />{children}<ChatWidget /></CoastWatchProvider>
+    <AuthProvider>
+      <AuthBoundary>{children}</AuthBoundary>
+    </AuthProvider>
   </body>
 </html>;
 }

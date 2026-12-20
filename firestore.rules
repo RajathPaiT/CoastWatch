@@ -57,28 +57,28 @@ service cloud.firestore {
     }
 
     match /reports/{reportId} {
-      allow read: if true;
-      allow create: if validReport();
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && validReport();
       allow update, delete: if false;
     }
 
     match /eventSignups/{signupId} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasAll([
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll([
           'eventId',
-          'visitorId',
+          'userId',
           'createdAt'
         ])
         && request.resource.data.keys().hasOnly([
           'eventId',
-          'visitorId',
+          'userId',
           'createdAt'
         ])
         && request.resource.data.eventId in ['1', '2', '3']
-        && request.resource.data.visitorId is string
-        && request.resource.data.visitorId.matches('^[a-f0-9-]{36}$')
+        && request.resource.data.userId == request.auth.uid
         && request.resource.data.createdAt == request.time
-        && signupId == request.resource.data.eventId + '_' + request.resource.data.visitorId;
+        && signupId == request.resource.data.eventId + '_' + request.auth.uid;
       allow update, delete: if false;
     }
   }

@@ -17,21 +17,11 @@ import {
 } from "firebase/firestore";
 import { initialReports, initialEvents } from "../data/dummyData";
 import { db } from "../lib/firebase";
+import { useAuth } from "./AuthContext";
 
 const CoastWatchContext = createContext(null);
 const sampleReportIds = new Set(initialReports.map((report) => report.id));
 const validEventIds = new Set(initialEvents.map((event) => String(event.id)));
-
-function getVisitorId() {
-  let visitorId = localStorage.getItem("coastwatch-visitor-id");
-
-  if (!visitorId) {
-    visitorId = crypto.randomUUID();
-    localStorage.setItem("coastwatch-visitor-id", visitorId);
-  }
-
-  return visitorId;
-}
 
 function isValidSavedReport(report) {
   return (
@@ -51,8 +41,8 @@ function isValidSavedReport(report) {
   );
 }
 
-async function migrateSavedDemoData(visitorId) {
-  const migrationKey = "coastwatch-firestore-migrated";
+async function migrateSavedDemoData(userId) {
+  const migrationKey = `coastwatch-firestore-migrated-${userId}`;
   if (localStorage.getItem(migrationKey) === "true") return;
 
   const saved = localStorage.getItem("coastwatch-state");
@@ -71,7 +61,7 @@ async function migrateSavedDemoData(visitorId) {
         const reportRef = doc(
           db,
           "reports",
-          `legacy_${visitorId}_${report.id}`
+          `legacy_${userId}_${report.id}`
         );
 
         await runTransaction(db, async (transaction) => {
@@ -95,7 +85,7 @@ async function migrateSavedDemoData(visitorId) {
         const signupRef = doc(
           db,
           "eventSignups",
-          `${eventId}_${visitorId}`
+          `${eventId}_${userId}`
         );
 
         await runTransaction(db, async (transaction) => {
@@ -104,7 +94,7 @@ async function migrateSavedDemoData(visitorId) {
 
           transaction.set(signupRef, {
             eventId,
-            visitorId,
+            userId,
             createdAt: serverTimestamp(),
           });
         });
@@ -118,9 +108,10 @@ async function migrateSavedDemoData(visitorId) {
 }
 
 export function CoastWatchProvider({ children }) {
+  const { user } = useAuth();
+  const userId = user?.uid || "";
   const [reports, setReports] = useState(initialReports);
   const [eventSignups, setEventSignups] = useState([]);
-  const [visitorId, setVisitorId] = useState("");
   const [firebaseError, setFirebaseError] = useState("");
   const events = initialEvents;
 
@@ -131,15 +122,7 @@ export function CoastWatchProvider({ children }) {
       );
       return;
     }
-
-    let currentVisitorId;
-    try {
-      currentVisitorId = getVisitorId();
-      setVisitorId(currentVisitorId);
-    } catch (error) {
-      setFirebaseError(`Could not initialize Firebase in this browser: ${error.message}`);
-      return;
-    }
+    if (!userId) return;
 
     const unsubscribeReports = onSnapshot(
       collection(db, "reports"),
@@ -168,7 +151,7 @@ export function CoastWatchProvider({ children }) {
       }
     );
 
-    migrateSavedDemoData(currentVisitorId).catch((error) => {
+    migrateSavedDemoData(userId).catch((error) => {
       setFirebaseError(`Could not move saved demo data to Firestore: ${error.message}`);
     });
 
@@ -176,14 +159,14 @@ export function CoastWatchProvider({ children }) {
       unsubscribeReports();
       unsubscribeSignups();
     };
-  }, []);
+  }, [userId]);
 
   const joinedEvents = useMemo(
     () =>
       eventSignups
-        .filter((signup) => signup.visitorId === visitorId)
+        .filter((signup) => signup.userId === userId)
         .map((signup) => Number(signup.eventId)),
-    [eventSignups, visitorId]
+    [eventSignups, userId]
   );
 
   const addReport = useCallback(async (report) => {
@@ -200,7 +183,7 @@ export function CoastWatchProvider({ children }) {
   }, []);
 
   const joinEvent = useCallback(async (id) => {
-    if (!db || !visitorId) throw new Error("Firebase is not ready.");
+    if (!db || !userId) throw new Error("Firebase is not ready.");
 
     const event = events.find((item) => item.id === id);
     if (!event) throw new Error("This event is not available.");
@@ -209,7 +192,7 @@ export function CoastWatchProvider({ children }) {
     const signupRef = doc(
       db,
       "eventSignups",
-      `${eventId}_${visitorId}`
+      `${eventId}_${userId}`
     );
 
     await runTransaction(db, async (transaction) => {
@@ -225,11 +208,11 @@ export function CoastWatchProvider({ children }) {
 
       transaction.set(signupRef, {
         eventId,
-        visitorId,
+        userId,
         createdAt: serverTimestamp(),
       });
     });
-  }, [eventSignups, events, visitorId]);
+  }, [eventSignups, events, userId]);
 
   const value = useMemo(
     () => ({

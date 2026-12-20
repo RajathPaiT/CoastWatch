@@ -12,8 +12,10 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   Moon,
-  Sun
+  Sun,
+  LogOut
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
@@ -24,9 +26,11 @@ const links = [
 
 export default function Navbar() {
   const path = usePathname();
+  const { signOutUser } = useAuth();
 
   const [darkMode, setDarkMode] = useState(false);
   const [themeReady, setThemeReady] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
 
   // Load the saved theme
   useEffect(() => {
@@ -53,10 +57,20 @@ export default function Navbar() {
     setDarkMode((current) => !current);
   }
 
+  async function handleSignOut() {
+    setSignOutError("");
+
+    try {
+      await signOutUser();
+    } catch (error) {
+      setSignOutError(`Could not sign out: ${error.message}`);
+    }
+  }
+
   return (
     <header className="topbar">
 
-      <Link href="/" className="brand">
+      <Link href="/dashboard" className="brand">
         <span className="brand-icon">
           <Waves size={22} />
         </span>
@@ -95,11 +109,23 @@ export default function Navbar() {
           {darkMode ? <Sun size={19} /> : <Moon size={19} />}
         </button>
 
+        <button
+          className="button button-outline nav-signout"
+          type="button"
+          onClick={handleSignOut}
+        >
+          <LogOut size={16} />
+          Sign out
+        </button>
+
         <Link href="/reports/new" className="top-cta">
           ＋ Report pollution
         </Link>
 
       </div>
+      {signOutError && (
+        <span className="nav-auth-error" role="alert">{signOutError}</span>
+      )}
     </header>
   );
 }

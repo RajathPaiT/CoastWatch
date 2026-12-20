@@ -4,6 +4,36 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 export const runtime = "nodejs";
 
 export async function POST(request) {
+  const idToken = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
+  if (!idToken) {
+    return Response.json({ error: "Sign in to use the chat assistant." }, { status: 401 });
+  }
+
+  const firebaseApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  if (!firebaseApiKey) {
+    return Response.json({ error: "Firebase Authentication is not configured." }, { status: 503 });
+  }
+
+  let tokenCheck;
+  try {
+    tokenCheck = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseApiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+        cache: "no-store",
+      }
+    );
+  } catch (error) {
+    console.error("Firebase token verification failed:", error?.message || error);
+    return Response.json({ error: "Could not verify your sign-in. Please try again." }, { status: 503 });
+  }
+
+  if (!tokenCheck.ok) {
+    return Response.json({ error: "Your sign-in has expired. Please sign in again." }, { status: 401 });
+  }
+
   if (!process.env.GOOGLE_API_KEY) {
     return Response.json({ error: "Chat service is not configured." }, { status: 503 });
   }
