@@ -61,8 +61,8 @@ export default function ChatWidget() {
         ...current,
         { role: "assistant", text: getReplyText(data.reply) },
       ]);
-    } catch {
-      setError("I couldn't get a response. Please try again.");
+    } catch (error) {
+      setError(error?.message || "I couldn't get a response. Please try again.");
     } finally {
       setSending(false);
     }
