@@ -1,4 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { ChatGoogle } from "@langchain/google";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 
 export const runtime = "nodejs";
@@ -34,7 +34,8 @@ export async function POST(request) {
     return Response.json({ error: "Your sign-in has expired. Please sign in again." }, { status: 401 });
   }
 
-  if (!process.env.GOOGLE_API_KEY) {
+  const googleApiKey = process.env.GOOGLE_API_KEY?.trim();
+  if (!googleApiKey || googleApiKey === "your_gemini_api_key_here") {
     return Response.json({ error: "Chat service is not configured." }, { status: 503 });
   }
 
@@ -51,9 +52,9 @@ export async function POST(request) {
   }
 
   try {
-    const model = new ChatGoogleGenerativeAI({
-      model: "gemini-3.8-flash",
-      apiKey: process.env.GOOGLE_API_KEY,
+    const model = new ChatGoogle({
+      model: process.env.GOOGLE_CHAT_MODEL || "gemini-2.5-flash",
+      apiKey: googleApiKey,
       temperature: 0.7,
     });
     const response = await model.invoke([
