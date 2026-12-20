@@ -80,6 +80,7 @@ This is a functional prototype using local sample data and browser localStorage.
 - Aniruddh V Nayak
 - Ankush N Shetty
 
+
 ## Project Goal
 
 CoastWatch aims to encourage community participation in coastal conservation by making pollution reporting, cleanup coordination, and environmental impact tracking more accessible.
